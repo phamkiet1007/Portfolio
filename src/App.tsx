@@ -11,7 +11,7 @@ import {
   Text, 
   ImageWindowContent, 
   Contact,
-  Photos
+  Certifications
 } from '#windows';
 
 
@@ -32,7 +32,7 @@ function App() {
       <Text/>
       <ImageWindowContent/>
       <Contact />
-      <Photos/>
+      <Certifications/>
 
       <Home/>
     </main>

@@ -18,7 +18,7 @@ const Finder = () => {
             return setActiveLocation(item);
         }
         if(['fig', 'url'].includes(item.fileType) && item.href) {
-            return window.open(item.href, "_blank");
+            return window.open(item.href, "_blank", "noopener,noreferrer");
         }
 
         const windowType = (() => {

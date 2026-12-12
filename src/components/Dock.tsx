@@ -5,10 +5,17 @@ import { Tooltip } from "react-tooltip";
 import gsap from "gsap";
 import useWindowStore from "#store/window";
 
-type DockItem = typeof dockApps[number];
+const windowShortcuts = [
+    { id: "resume", name: "Resume", icon: "pdf.png", canOpen: true },
+    { id: "txtfile", name: "Text window", icon: "txt.png", canOpen: true },
+    { id: "imgfile", name: "Image window", icon: "image.png", canOpen: true },
+] as const;
+
+type DockItem = (typeof dockApps | typeof windowShortcuts)[number];
 
 const Dock = () => {
     const { openWindow, closeWindow, windows } = useWindowStore();
+    const visibleItems = [...dockApps, ...windowShortcuts.filter(({ id }) => windows[id].isMinimized)];
 
     const dockRef = useRef<HTMLDivElement>(null);
 
@@ -16,11 +23,9 @@ const Dock = () => {
         const dock = dockRef.current;
         if(!dock) return;
 
-        const icons = dock?.querySelectorAll(".dock-icon");
-
         const animateIcons = (mouseX: number) => {
             const {left} = dock.getBoundingClientRect();
-            icons.forEach((icon) => {
+            dock.querySelectorAll(".dock-icon").forEach((icon) => {
                 const {left: iconLeft, width} = icon.getBoundingClientRect();
                 const center = iconLeft - left + width / 2;
                 const distance = Math.abs(mouseX - center);
@@ -42,7 +47,7 @@ const Dock = () => {
         };
 
         const resetIcons = () => 
-            icons.forEach((icon) => 
+            dock.querySelectorAll(".dock-icon").forEach((icon) =>
                 gsap.to(icon, {
                     scale: 1,
                     y: 0,
@@ -66,24 +71,23 @@ const Dock = () => {
 
         const window = windows[app.id];
 
-        if(window.isOpen) {
+        if (window.isOpen && !window.isMinimized) {
             closeWindow(app.id);
         } else {
             openWindow(app.id);
         }
-
-        console.log(windows);
     };
 
     return (
     <section id='dock'>
         <div ref={dockRef} className="dock-container">
-            {dockApps.map((app) => (
+            {visibleItems.map((app) => (
                 <div key={app.id} className="relative flex justify-center">
                     <button 
                     type="button" 
                     className="dock-icon" 
-                    aria-label={app.name}
+                    aria-label={app.canOpen && windows[app.id].isMinimized ? `Restore ${app.name}` : app.name}
+                    data-minimized={app.canOpen && windows[app.id].isMinimized ? "" : undefined}
                     data-tooltip-id="dock-tooltip"
                     data-tooltip-content={app.name}
                     data-tooltip-delay-show={150}
@@ -97,7 +101,7 @@ const Dock = () => {
                     />
                     </button>
                 </div>
-            ))};
+            ))}
             <Tooltip 
                 id="dock-tooltip" 
                 place="top" 

@@ -4,7 +4,7 @@ import { immer } from 'zustand/middleware/immer';
 
 // 1. Định nghĩa kiểu của một Cửa sổ dựa trên WINDOW_CONFIG
 type WindowConfigType = typeof WINDOW_CONFIG;
-type WindowKey = keyof WindowConfigType; // Ví dụ: 'safari' | 'terminal' | 'finder'
+export type WindowKey = keyof WindowConfigType;
 
 // 2. Định nghĩa Interface cho Store 
 export interface WindowStore {
@@ -14,6 +14,8 @@ export interface WindowStore {
     // Actions
     openWindow: (key: WindowKey, data?: any) => void;
     closeWindow: (key: WindowKey) => void;
+    minimizeWindow: (key: WindowKey) => void;
+    toggleMaximizeWindow: (key: WindowKey) => void;
     focusWindow: (key: WindowKey, data?: any) => void;
 }
 
@@ -30,6 +32,7 @@ const useWindowStore = create<WindowStore>()(
                 
                 if (win) {
                     win.isOpen = true;
+                    win.isMinimized = false;
                     win.zIndex = state.nextZIndex;
                     if (data !== null) win.data = data;
                     state.nextZIndex++;
@@ -38,12 +41,22 @@ const useWindowStore = create<WindowStore>()(
 
         closeWindow: (windowKey) =>
             set((state) => {
+                state.windows[windowKey] = { ...WINDOW_CONFIG[windowKey] };
+            }),
+
+        minimizeWindow: (windowKey) =>
+            set((state) => {
                 const win = state.windows[windowKey];
-                if (win) {
-                    win.isOpen = false;
-                    win.zIndex = INITIAL_Z_INDEX;
-                    win.data = null;
-                }
+                if (win.isOpen) win.isMinimized = true;
+            }),
+
+        toggleMaximizeWindow: (windowKey) =>
+            set((state) => {
+                const win = state.windows[windowKey];
+                if (!win.isOpen || win.isMinimized) return;
+
+                win.isMaximized = !win.isMaximized;
+                win.zIndex = state.nextZIndex++;
             }),
 
         focusWindow: (windowKey, data = null) =>

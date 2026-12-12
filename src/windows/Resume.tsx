@@ -1,47 +1,44 @@
+import { useState } from "react";
 import { WindowControls } from "#components";
+import { resumeFile } from "#constants";
 import WindowWrapper from "#hoc/WindowWrapper";
 import { Download } from "lucide-react";
-import {Document, Page, pdfjs } from "react-pdf";
+import { Document, Page, pdfjs } from "react-pdf";
 
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
-//dev enviroment
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-    'pdfjs-dist/build/pdf.worker.min.mjs',
+    "pdfjs-dist/build/pdf.worker.min.mjs",
     import.meta.url,
 ).toString();
 
-//production enviroment
-// pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.js`;
-
 const Resume = () => {
-    return ( 
+    const [pageCount, setPageCount] = useState(0);
+
+    return (
         <>
             <div id="window-header">
                 <WindowControls target="resume" />
-                <h2>Resume.pdf</h2>
-                <a 
-                    href="files/resume.pdf" 
-                    download 
-                    className="cursor-poiner"
-                    title="Download Resume"
-                >
-                    <Download className="icon"/>
+                <h2>{resumeFile.name}</h2>
+                <a href={resumeFile.url} download={resumeFile.name} aria-label="Download resume">
+                    <Download className="icon" />
                 </a>
             </div>
 
-            <Document file="files/resume.pdf" >
-                <Page 
-                pageNumber={1} 
-                renderTextLayer 
-                renderAnnotationLayer />
-
-            </Document>
+            <div className="max-h-[72vh] overflow-auto bg-gray-100">
+                <Document
+                    file={resumeFile.url}
+                    onLoadSuccess={({ numPages }) => setPageCount(numPages)}
+                    className="space-y-2 p-2"
+                >
+                    {Array.from({ length: pageCount }, (_, index) => (
+                        <Page key={index + 1} pageNumber={index + 1} width={500} />
+                    ))}
+                </Document>
+            </div>
         </>
     );
 };
 
-const ResumeWindow = WindowWrapper(Resume, "resume");
-
-export default ResumeWindow;
+export default WindowWrapper(Resume, "resume");

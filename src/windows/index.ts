@@ -5,6 +5,6 @@ import Finder from "#windows/Finder";
 import Text from "#windows/Text";
 import ImageWindowContent from "#windows/Image";
 import Contact from "#windows/Contact";
-import Photos from "#windows/Photos";
+import Certifications from "#windows/Certifications";
 
-export { Terminal, Safari, Resume, Finder, Text, ImageWindowContent, Contact, Photos };
+export { Terminal, Safari, Resume, Finder, Text, ImageWindowContent, Contact, Certifications };

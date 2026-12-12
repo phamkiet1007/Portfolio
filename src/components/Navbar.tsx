@@ -5,7 +5,7 @@ import useWindowStore from "#store/window";
 export interface NavLink {
     id: number;
     name: string;
-    type: "finder" | "contact" | "resume" | "safari" | "photos" | "terminal" | "txtfile" | "imgfile";
+    type: "finder" | "contact" | "resume";
 }
 
 export const navLinks: NavLink[] = [

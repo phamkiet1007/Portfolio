@@ -1,52 +1,59 @@
 import { useLayoutEffect, useRef, type ComponentType } from "react";
-import type { WINDOW_CONFIG } from "#constants";
-import useWindowStore from "#store/window";
+import useWindowStore, { type WindowKey } from "#store/window";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { Draggable } from "gsap/all";
 
-const WindowWrapper = (Component: ComponentType, windowKey: keyof (typeof WINDOW_CONFIG)) => {
+const WindowWrapper = (Component: ComponentType, windowKey: WindowKey) => {
     const Wrapped = (props: any) => {
         const {focusWindow, windows} = useWindowStore();
-        const {isOpen, zIndex} = windows[windowKey];
+        const { isOpen, isMinimized, isMaximized, zIndex } = windows[windowKey];
+        const isVisible = isOpen && !isMinimized;
         const ref = useRef<HTMLDivElement>(null);
+        const draggable = useRef<{ instance: Draggable; trigger: Element } | null>(null);
 
         useGSAP(() => {
             const el = ref.current;
-            if(!el || !isOpen) return;
+            if (!el || !isVisible) return;
 
-            el.style.display ='block';
-
-            gsap.fromTo(
-                el, 
-                {scale: 0.8, opacity: 0, y: 40}, 
-                {scale: 1, opacity: 1, y: 0, duration: 0.2, ease: 'power3.out'},
-            );
-            
-        }, [isOpen]);
+            gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power3.out" });
+        }, { dependencies: [isVisible], revertOnUpdate: true });
 
         useGSAP(() => {
             const el = ref.current;
-            if(!el) return;
+            const trigger = el?.querySelector("#window-header");
+            if (!el || !trigger || !isVisible || draggable.current?.trigger === trigger) return;
 
+            draggable.current?.instance.kill();
             const [instance] = Draggable.create(el, {
-                onPress: () => focusWindow(windowKey)});
-            
-            return () => instance.kill();
-        }, []);
+                trigger,
+                dragClickables: false,
+                suppressClickOnDrag: false,
+                zIndexBoost: false,
+            });
+            draggable.current = { instance, trigger };
+
+            return () => {
+                instance.kill();
+                if (draggable.current?.instance === instance) draggable.current = null;
+            };
+        }, { dependencies: [isVisible] });
 
         useLayoutEffect(() => {
-            const el = ref.current;
-            if(!el) return;
-
-            el.style.display = isOpen ? 'block' : 'none';
-        }, [isOpen]);
+            if (isVisible && !isMaximized) {
+                draggable.current?.instance.enable();
+            } else {
+                draggable.current?.instance.disable();
+            }
+        }, [isMaximized, isVisible]);
 
         return <section 
             id={windowKey} 
             ref={ref} 
-            style={{zIndex}}
-            className="absolute"
+            style={{ zIndex }}
+            hidden={!isVisible}
+            data-maximized={isMaximized || undefined}
+            onPointerDown={() => focusWindow(windowKey)}
         >
             <Component {...props} />
         </section>

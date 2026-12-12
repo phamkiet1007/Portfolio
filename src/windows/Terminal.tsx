@@ -1,7 +1,7 @@
 import { WindowControls } from "#components";
 import { techStack } from "#constants";
 import WindowWrapper from "#hoc/WindowWrapper";
-import { Check, Flag } from "lucide-react";
+import { Check } from "lucide-react";
 
 const Terminal = () => {
     return <>
@@ -18,35 +18,19 @@ const Terminal = () => {
 
         <div className="label">
             <p className="w-32">Category</p>
-            <p>Techonologies</p>
+            <p>Technologies</p>
         </div>
 
         <ul className="content">
             {techStack.map(({category, items}) => (
-                <li key={category} className="flex items-center">
+                <li key={category} className="flex items-start">
                     <Check className="check" size={20}/>
                     <h3>{category}</h3>
-                    <ul>
-                        {items.map((item, index) => (
-                            <li key={index}>
-                                {item}{index < items.length - 1 ? "," : " "}
-                            </li>
-                        ))}
-                    </ul>
+                    <p>{items.join(", ")}</p>
                 </li>
             ))}
         </ul>
 
-        <div className="footnote">
-            <p>
-                <Check size={20} /> 5 of 5 stacks loaded succesfully (100%)
-            </p>
-
-            <p className="text-black">
-                <Flag size={15} fill="black"/> 
-                Render time: 6ms
-            </p>
-        </div>
     </div>
     </>;
 };

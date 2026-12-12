@@ -1,47 +1,57 @@
 import { WindowControls } from "#components";
-import { socials } from "#constants";
 import WindowWrapper from "#hoc/WindowWrapper";
+import { Facebook } from "lucide-react";
 
-const Contact = () => {
+const socialLinks = [
+    { name: "GitHub", icon: "/icons/github.svg", color: "#f4656b", url: "" },
+    { name: "LinkedIn", icon: "/icons/linkedin.svg", color: "#05b6d6", url: "" },
+    { name: "Facebook", icon: null, color: "#1877f2", url: "" },
+];
 
-    return (
+const Contact = () => (
     <>
-        <div id='window-header'>
-            <WindowControls target="contact"/>
+        <div id="window-header">
+            <WindowControls target="contact" />
             <h2>Contact Me</h2>
         </div>
 
-        <div className="p-5 space-y-5">
-            <img 
-                src="/images/adrian.jpg" 
-                alt="Kiet Pham" 
-                className="w-20 rounded-full"
-            />
+        <div className="space-y-5 p-5">
+            <span
+                aria-hidden="true"
+                className="grid size-20 place-items-center rounded-full bg-slate-100 text-xl font-semibold text-slate-700"
+            >
+                KP
+            </span>
 
             <h3>Let's Connect</h3>
-            <p>Got an idea? I'm in</p>
-            <p>phamkiet173@gmail.com</p>
+            <p>Kiet Pham · Software Engineer</p>
 
-            <ul>
-                {socials.map(({id, bg, link, icon, text}) => (
-                    <li key={id} style={{backgroundColor: bg}}>
-                        <a 
-                        href={link} 
-                        target="_blank" 
-                        rel="noopener noreferer" 
-                        title={text} 
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+                <a className="hover:underline" href="mailto:phamkiet173@gmail.com">
+                    phamkiet173@gmail.com
+                </a>
+                <a className="hover:underline" href="tel:+84859150559">
+                    +84 859 150 559
+                </a>
+            </div>
+
+            <ul className="grid grid-cols-3 gap-3">
+                {socialLinks.map(({ name, icon, color, url }) => (
+                    <li key={name}>
+                        <a
+                            href={url || undefined}
+                            {...(url ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                            className="flex min-h-21 flex-col items-start justify-between rounded-lg p-3 text-sm font-semibold text-white transition-transform [&:any-link:hover]:-translate-y-0.5"
+                            style={{ backgroundColor: color }}
                         >
-                            <img src={icon} alt={text} className="size-5" />
-                            <p>{text}</p>
+                            {icon ? <img src={icon} alt="" className="size-5" /> : <Facebook size={20} aria-hidden="true" />}
+                            <span>{name}</span>
                         </a>
                     </li>
                 ))}
             </ul>
         </div>
     </>
-    );
-};
+);
 
-const ContactWindow = WindowWrapper(Contact, "contact");
-
-export default ContactWindow;
+export default WindowWrapper(Contact, "contact");
