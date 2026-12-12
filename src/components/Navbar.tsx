@@ -1,6 +1,5 @@
 import dayjs from "dayjs";
 import { navIcons } from "#constants/index";
-import { use } from "react";
 import useWindowStore from "#store/window";
 
 export interface NavLink {

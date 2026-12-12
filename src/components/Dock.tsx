@@ -8,7 +8,7 @@ import useWindowStore from "#store/window";
 type DockItem = typeof dockApps[number];
 
 const Dock = () => {
-    const { openWindow, closeWindow, focusWindow, windows } = useWindowStore();
+    const { openWindow, closeWindow, windows } = useWindowStore();
 
     const dockRef = useRef<HTMLDivElement>(null);
 
